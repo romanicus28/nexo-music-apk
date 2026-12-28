@@ -30,10 +30,12 @@ jobs:
         working-directory: app/nexo-music
         run: |
           npm install
+          npm install --save-dev typescript
           npm run build
-- name: Instalar TypeScript
-  run: npm install -
-  -save-dev typescript
+
+      - name: Preparar Android
+        working-directory: app/nexo-music
+        run: |
           npx cap add android
           npx cap sync android
       - name: Compilar APK de depuración
