@@ -36,6 +36,16 @@ jobs:
       - name: Preparar Android
         working-directory: app/nexo-music
         run: |
+          rm -f capacitor.config.ts
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.nexomusic.app",
+            "appName": "NEXO MUSIC",
+            "webDir": "dist"
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
           npx cap add android
           npx cap sync android
       - name: Compilar APK de depuración
