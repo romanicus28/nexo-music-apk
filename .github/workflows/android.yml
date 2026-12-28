@@ -1,0 +1,46 @@
+name: Build NEXO MUSIC APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'nexo-music-android.zip'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Extraer proyecto
+        run: |
+          mkdir app
+          unzip -q nexo-music-android.zip -d app
+      - name: Instalar dependencias y compilar web
+        working-directory: app/nexo-music
+        run: |
+          npm install
+          npm run build
+          npx cap add android
+          npx cap sync android
+      - name: Compilar APK de depuración
+        working-directory: app/nexo-music/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXO-MUSIC-APK
+          path: app/nexo-music/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
